@@ -18,12 +18,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { LoadingSpinner } from '@/components/ui/loading';
 
 const playerSchema = z.object({
   name: z.string().min(1, 'กรุณากรอกชื่อ'),
   nickname: z.string().min(1, 'กรุณากรอกชื่อเล่น'),
   year: z.number().min(1).max(6),
-  position: z.enum(['GK', 'FIX', 'ALA', 'PIVOT', 'UNIVERSAL']),
+  position: z.enum(['GK', 'FIX', 'ALA', 'PIVOT']),
   jerseyNumber: z.number().optional(),
 });
 
@@ -34,9 +35,10 @@ interface PlayerFormProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (data: PlayerFormData) => void;
+  isLoading?: boolean;
 }
 
-export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps) => {
+export const PlayerForm = ({ player, open, onClose, onSubmit, isLoading = false }: PlayerFormProps) => {
   const { register, handleSubmit, setValue, watch, formState: { errors }, reset } = useForm<PlayerFormData>({
     resolver: zodResolver(playerSchema),
     defaultValues: player ? {
@@ -47,17 +49,19 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
       jerseyNumber: player.jerseyNumber,
     } : {
       year: 1,
-      position: 'UNIVERSAL',
+      position: 'ALA',
     },
   });
 
   const handleFormSubmit = (data: PlayerFormData) => {
     onSubmit(data);
-    reset();
-    onClose();
+    if (!isLoading) {
+      reset();
+      onClose();
+    }
   };
 
-  const positions: Position[] = ['GK', 'FIX', 'ALA', 'PIVOT', 'UNIVERSAL'];
+  const positions: Position[] = ['GK', 'FIX', 'ALA', 'PIVOT'];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -76,6 +80,7 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
               placeholder="กรอกชื่อ-นามสกุล"
               {...register('name')}
               className="h-11"
+              disabled={isLoading}
             />
             {errors.name && (
               <p className="text-sm text-destructive">{errors.name.message}</p>
@@ -90,6 +95,7 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
                 placeholder="ชื่อเล่น"
                 {...register('nickname')}
                 className="h-11"
+                disabled={isLoading}
               />
               {errors.nickname && (
                 <p className="text-sm text-destructive">{errors.nickname.message}</p>
@@ -104,6 +110,7 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
                 placeholder="เบอร์"
                 {...register('jerseyNumber', { valueAsNumber: true })}
                 className="h-11"
+                disabled={isLoading}
               />
             </div>
           </div>
@@ -114,8 +121,9 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
               <Select
                 value={watch('year')?.toString()}
                 onValueChange={(value) => setValue('year', parseInt(value))}
+                disabled={isLoading}
               >
-                <SelectTrigger className="h-11">
+                <SelectTrigger className="h-11" disabled={isLoading}>
                   <SelectValue placeholder="เลือกชั้นปี" />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,8 +141,9 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
               <Select
                 value={watch('position')}
                 onValueChange={(value) => setValue('position', value as Position)}
+                disabled={isLoading}
               >
-                <SelectTrigger className="h-11">
+                <SelectTrigger className="h-11" disabled={isLoading}>
                   <SelectValue placeholder="เลือกตำแหน่ง" />
                 </SelectTrigger>
                 <SelectContent>
@@ -149,11 +158,18 @@ export const PlayerForm = ({ player, open, onClose, onSubmit }: PlayerFormProps)
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isLoading}>
               ยกเลิก
             </Button>
-            <Button type="submit" className="flex-1">
-              {player ? 'บันทึก' : 'เพิ่มนักกีฬา'}
+            <Button type="submit" className="flex-1" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <LoadingSpinner size="sm" className="mr-2" />
+                  {player ? 'กำลังบันทึก...' : 'กำลังเพิ่ม...'}
+                </>
+              ) : (
+                player ? 'บันทึก' : 'เพิ่มนักกีฬา'
+              )}
             </Button>
           </div>
         </form>

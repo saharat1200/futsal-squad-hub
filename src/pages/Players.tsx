@@ -24,14 +24,16 @@ import {
 import { Player, Position, positionLabels } from '@/types/player';
 import { Plus, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingSpinner, PlayerCardSkeleton } from '@/components/ui/loading';
 
 const PlayersPage = () => {
-  const { players, addPlayer, updatePlayer, deletePlayer } = useTeamStore();
+  const { players, loading, addPlayer, updatePlayer, deletePlayer } = useTeamStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [positionFilter, setPositionFilter] = useState<Position | 'ALL'>('ALL');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [deletingPlayerId, setDeletingPlayerId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredPlayers = players.filter((player) => {
     const matchesSearch = 
@@ -41,28 +43,50 @@ const PlayersPage = () => {
     return matchesSearch && matchesPosition;
   });
 
-  const handleAddPlayer = (data: Omit<Player, 'id' | 'attendanceCount' | 'totalSessions'>) => {
-    addPlayer(data);
-    toast.success('เพิ่มนักกีฬาเรียบร้อยแล้ว');
+  const handleAddPlayer = async (data: Omit<Player, 'id' | 'attendanceCount' | 'totalSessions'>) => {
+    setIsSubmitting(true);
+    try {
+      await addPlayer(data);
+      toast.success('เพิ่มนักกีฬาเรียบร้อยแล้ว');
+      setIsFormOpen(false);
+    } catch (error) {
+      toast.error('เกิดข้อผิดพลาดในการเพิ่มนักกีฬา');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleEditPlayer = (data: Partial<Player>) => {
+  const handleEditPlayer = async (data: Partial<Player>) => {
     if (editingPlayer) {
-      updatePlayer(editingPlayer.id, data);
-      toast.success('แก้ไขข้อมูลเรียบร้อยแล้ว');
+      setIsSubmitting(true);
+      try {
+        await updatePlayer(editingPlayer.id, data);
+        toast.success('แก้ไขข้อมูลเรียบร้อยแล้ว');
+        setEditingPlayer(null);
+      } catch (error) {
+        toast.error('เกิดข้อผิดพลาดในการแก้ไขข้อมูล');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
-    setEditingPlayer(null);
   };
 
-  const handleDeletePlayer = () => {
+  const handleDeletePlayer = async () => {
     if (deletingPlayerId) {
-      deletePlayer(deletingPlayerId);
-      toast.success('ลบนักกีฬาเรียบร้อยแล้ว');
+      setIsSubmitting(true);
+      try {
+        await deletePlayer(deletingPlayerId);
+        toast.success('ลบนักกีฬาเรียบร้อยแล้ว');
+        setDeletingPlayerId(null);
+      } catch (error) {
+        toast.error('เกิดข้อผิดพลาดในการลบนักกีฬา');
+      } finally {
+        setIsSubmitting(false);
+      }
     }
-    setDeletingPlayerId(null);
   };
 
-  const positions: Position[] = ['GK', 'FIX', 'ALA', 'PIVOT', 'UNIVERSAL'];
+  const positions: Position[] = ['GK', 'FIX', 'ALA', 'PIVOT'];
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -72,7 +96,7 @@ const PlayersPage = () => {
           <h1 className="text-3xl font-bold text-foreground">รายชื่อนักกีฬา</h1>
           <p className="text-muted-foreground mt-1">จัดการข้อมูลนักกีฬาทั้งหมด {players.length} คน</p>
         </div>
-        <Button onClick={() => setIsFormOpen(true)}>
+        <Button onClick={() => setIsFormOpen(true)} disabled={loading || isSubmitting}>
           <Plus className="h-4 w-4 mr-2" />
           เพิ่มนักกีฬา
         </Button>
@@ -108,7 +132,9 @@ const PlayersPage = () => {
       </div>
 
       {/* Player Grid */}
-      {filteredPlayers.length > 0 ? (
+      {loading && players.length === 0 ? (
+        <PlayerCardSkeleton count={6} />
+      ) : filteredPlayers.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredPlayers.map((player) => (
             <PlayerCard
@@ -116,6 +142,7 @@ const PlayersPage = () => {
               player={player}
               onEdit={(p) => setEditingPlayer(p)}
               onDelete={(id) => setDeletingPlayerId(id)}
+              disabled={isSubmitting}
             />
           ))}
         </div>
@@ -143,11 +170,14 @@ const PlayersPage = () => {
       <PlayerForm
         open={isFormOpen || !!editingPlayer}
         onClose={() => {
-          setIsFormOpen(false);
-          setEditingPlayer(null);
+          if (!isSubmitting) {
+            setIsFormOpen(false);
+            setEditingPlayer(null);
+          }
         }}
         player={editingPlayer}
         onSubmit={editingPlayer ? handleEditPlayer : handleAddPlayer}
+        isLoading={isSubmitting}
       />
 
       {/* Delete Confirmation */}
@@ -160,9 +190,20 @@ const PlayersPage = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePlayer} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              ลบ
+            <AlertDialogCancel disabled={isSubmitting}>ยกเลิก</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeletePlayer} 
+              disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isSubmitting ? (
+                <>
+                  <LoadingSpinner size="sm" className="mr-2" />
+                  กำลังลบ...
+                </>
+              ) : (
+                'ลบ'
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

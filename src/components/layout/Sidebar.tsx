@@ -4,7 +4,6 @@ import {
   Users, 
   ClipboardCheck, 
   Calendar, 
-  Target,
   Trophy,
   X
 } from 'lucide-react';
@@ -16,7 +15,6 @@ const navItems = [
   { icon: Users, label: 'รายชื่อนักกีฬา', path: '/players' },
   { icon: ClipboardCheck, label: 'เช็คชื่อ', path: '/attendance' },
   { icon: Calendar, label: 'ตารางซ้อม', path: '/schedule' },
-  { icon: Target, label: 'กระดานแทคติก', path: '/tactics' },
 ];
 
 interface SidebarProps {
@@ -85,15 +83,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             })}
           </nav>
 
-          {/* Footer */}
-          <div className="border-t border-border p-4">
-            <div className="rounded-xl bg-primary/10 p-4">
-              <p className="text-sm font-medium text-primary">💡 เคล็ดลับ</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                ลากวางผู้เล่นในกระดานแทคติกเพื่อวางแผนเกม
-              </p>
-            </div>
-          </div>
+          
         </div>
       </aside>
     </>

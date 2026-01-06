@@ -1,13 +1,14 @@
 import { useTeamStore } from '@/store/teamStore';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, ClipboardCheck, Calendar, Target, TrendingUp, ArrowRight } from 'lucide-react';
+import { Users, ClipboardCheck, Calendar, TrendingUp, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { positionLabels, positionColors } from '@/types/player';
 import { cn } from '@/lib/utils';
+import { LoadingSpinner, StatsCardSkeleton } from '@/components/ui/loading';
 
 const Index = () => {
-  const { players, trainingSessions } = useTeamStore();
+  const { players, trainingSessions, loading } = useTeamStore();
 
   const totalPlayers = players.length;
   const avgAttendance = players.length > 0
@@ -36,7 +37,6 @@ const Index = () => {
     { icon: Users, label: 'จัดการรายชื่อ', path: '/players', color: 'bg-blue-500' },
     { icon: ClipboardCheck, label: 'เช็คชื่อวันนี้', path: '/attendance', color: 'bg-green-500' },
     { icon: Calendar, label: 'ตารางซ้อม', path: '/schedule', color: 'bg-purple-500' },
-    { icon: Target, label: 'วางแผนแทคติก', path: '/tactics', color: 'bg-orange-500' },
   ];
 
   return (
@@ -68,6 +68,9 @@ const Index = () => {
       </div>
 
       {/* Stats Cards */}
+      {loading && players.length === 0 ? (
+        <StatsCardSkeleton count={3} />
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
         <Card className="p-4 sm:p-6 stat-card">
           <div className="flex items-center justify-between">
@@ -110,6 +113,7 @@ const Index = () => {
           </div>
         </Card>
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Top Attenders */}

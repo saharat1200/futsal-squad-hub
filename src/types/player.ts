@@ -1,4 +1,4 @@
-export type Position = 'GK' | 'FIX' | 'ALA' | 'PIVOT' | 'UNIVERSAL';
+export type Position = 'GK' | 'FIX' | 'ALA' | 'PIVOT';
 
 export interface Player {
   id: string;
@@ -16,6 +16,7 @@ export interface AttendanceRecord {
   id: string;
   date: string;
   playerId: string;
+  sessionId?: string;
   present: boolean;
 }
 
@@ -52,11 +53,10 @@ export interface Arrow {
 }
 
 export const positionLabels: Record<Position, string> = {
-  GK: 'ผู้รักษาประตู',
-  FIX: 'ฟิกโซ่',
-  ALA: 'อาล่า',
-  PIVOT: 'ปีโวต์',
-  UNIVERSAL: 'ครบทุกตำแหน่ง',
+  GK: 'ประตู',
+  FIX: 'ตัวท้าย',
+  ALA: 'ริมเส้น',
+  PIVOT: 'ตัวเป้า',
 };
 
 export const positionColors: Record<Position, string> = {
@@ -64,5 +64,4 @@ export const positionColors: Record<Position, string> = {
   FIX: 'bg-blue-500',
   ALA: 'bg-green-500',
   PIVOT: 'bg-red-500',
-  UNIVERSAL: 'bg-purple-500',
 };
