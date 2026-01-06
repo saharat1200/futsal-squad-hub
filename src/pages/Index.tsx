@@ -40,25 +40,25 @@ const Index = () => {
   ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">แดชบอร์ด</h1>
-        <p className="text-muted-foreground mt-1">ภาพรวมทีมฟุตซอลของคุณ</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">แดชบอร์ด</h1>
+        <p className="text-muted-foreground mt-1 text-sm sm:text-base">ภาพรวมทีมฟุตซอลของคุณ</p>
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {quickActions.map((action) => (
           <Link key={action.path} to={action.path}>
-            <Card className="p-5 transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1 group cursor-pointer">
+            <Card className="p-4 sm:p-5 transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1 group cursor-pointer h-full">
               <div className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-xl text-white mb-4",
+                "flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl text-white mb-3 sm:mb-4",
                 action.color
               )}>
-                <action.icon className="h-6 w-6" />
+                <action.icon className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
-              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+              <h3 className="font-semibold text-sm sm:text-base text-foreground group-hover:text-primary transition-colors">
                 {action.label}
               </h3>
               <ArrowRight className="h-4 w-4 text-muted-foreground mt-2 group-hover:translate-x-1 transition-transform" />
@@ -68,67 +68,67 @@ const Index = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="p-6 stat-card">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <Card className="p-4 sm:p-6 stat-card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">จำนวนนักกีฬา</p>
-              <p className="text-4xl font-bold text-foreground mt-1">{totalPlayers}</p>
-              <p className="text-sm text-muted-foreground mt-1">คน</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">จำนวนนักกีฬา</p>
+              <p className="text-3xl sm:text-4xl font-bold text-foreground mt-1">{totalPlayers}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">คน</p>
             </div>
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-              <Users className="h-7 w-7 text-primary" />
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-primary/10">
+              <Users className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
             </div>
           </div>
         </Card>
 
-        <Card className="p-6 stat-card">
+        <Card className="p-4 sm:p-6 stat-card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">อัตราการมาซ้อมเฉลี่ย</p>
-              <p className="text-4xl font-bold text-foreground mt-1">{avgAttendance}%</p>
-              <p className="text-sm text-success mt-1 flex items-center gap-1">
+              <p className="text-xs sm:text-sm text-muted-foreground">อัตราการมาซ้อมเฉลี่ย</p>
+              <p className="text-3xl sm:text-4xl font-bold text-foreground mt-1">{avgAttendance}%</p>
+              <p className="text-xs sm:text-sm text-success mt-1 flex items-center gap-1">
                 <TrendingUp className="h-3 w-3" /> ดีมาก
               </p>
             </div>
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-success/10">
-              <ClipboardCheck className="h-7 w-7 text-success" />
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-success/10">
+              <ClipboardCheck className="h-6 w-6 sm:h-7 sm:w-7 text-success" />
             </div>
           </div>
         </Card>
 
-        <Card className="p-6 stat-card">
+        <Card className="p-4 sm:p-6 stat-card">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">ตารางซ้อม</p>
-              <p className="text-4xl font-bold text-foreground mt-1">{trainingSessions.length}</p>
-              <p className="text-sm text-muted-foreground mt-1">รายการ</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">ตารางซ้อม</p>
+              <p className="text-3xl sm:text-4xl font-bold text-foreground mt-1">{trainingSessions.length}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">รายการ</p>
             </div>
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/30">
-              <Calendar className="h-7 w-7 text-accent-foreground" />
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-accent/30">
+              <Calendar className="h-6 w-6 sm:h-7 sm:w-7 text-accent-foreground" />
             </div>
           </div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Top Attenders */}
-        <Card className="p-6">
+        <Card className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lg">🏆 นักกีฬาที่มาซ้อมสม่ำเสมอ</h3>
+            <h3 className="font-semibold text-base sm:text-lg">🏆 นักกีฬาที่มาซ้อมสม่ำเสมอ</h3>
             <Link to="/players">
               <Button variant="ghost" size="sm">ดูทั้งหมด</Button>
             </Link>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2 sm:space-y-3">
             {topAttenders.map((player, index) => {
               const rate = player.totalSessions > 0 
                 ? Math.round((player.attendanceCount / player.totalSessions) * 100)
                 : 0;
               return (
-                <div key={player.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                <div key={player.id} className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-xl bg-secondary/50">
                   <div className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full font-bold text-sm",
+                    "flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full font-bold text-xs sm:text-sm",
                     index === 0 && "bg-yellow-500 text-white",
                     index === 1 && "bg-gray-400 text-white",
                     index === 2 && "bg-amber-700 text-white",
@@ -137,13 +137,13 @@ const Index = () => {
                     {index + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{player.nickname}</p>
+                    <p className="font-medium truncate text-sm sm:text-base">{player.nickname}</p>
                     <p className="text-xs text-muted-foreground">
                       {player.attendanceCount}/{player.totalSessions} ครั้ง
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-primary">{rate}%</span>
+                    <span className="font-bold text-primary text-sm sm:text-base">{rate}%</span>
                   </div>
                 </div>
               );
@@ -152,14 +152,14 @@ const Index = () => {
         </Card>
 
         {/* Position Distribution */}
-        <Card className="p-6">
-          <h3 className="font-semibold text-lg mb-4">📊 สัดส่วนตำแหน่ง</h3>
+        <Card className="p-4 sm:p-6">
+          <h3 className="font-semibold text-base sm:text-lg mb-4">📊 สัดส่วนตำแหน่ง</h3>
           <div className="space-y-3">
             {Object.entries(positionStats).map(([position, count]) => {
               const percentage = Math.round((count / totalPlayers) * 100);
               return (
                 <div key={position} className="space-y-1">
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center justify-between text-xs sm:text-sm">
                     <span className="flex items-center gap-2">
                       <span className={cn(
                         "h-3 w-3 rounded-full",

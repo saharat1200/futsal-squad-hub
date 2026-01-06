@@ -14,9 +14,10 @@ import {
 } from '@/components/ui/dialog';
 import { format, addDays, startOfWeek, isSameDay } from 'date-fns';
 import { th } from 'date-fns/locale';
-import { Plus, Calendar, Clock, Users, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Users, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 export const TrainingSchedule = () => {
   const { trainingSessions, addTrainingSession, deleteTrainingSession } = useTeamStore();
@@ -56,24 +57,24 @@ export const TrainingSchedule = () => {
   const isToday = (date: Date) => isSameDay(date, new Date());
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Button variant="outline" size="icon" onClick={() => navigateWeek('prev')} className="h-9 w-9">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <h2 className="text-xl font-bold">
+          <h2 className="text-base sm:text-xl font-bold text-center flex-1 sm:flex-none">
             {format(currentWeekStart, 'd MMM', { locale: th })} - {format(addDays(currentWeekStart, 6), 'd MMM yyyy', { locale: th })}
           </h2>
-          <Button variant="outline" size="icon" onClick={() => navigateWeek('next')}>
+          <Button variant="outline" size="icon" onClick={() => navigateWeek('next')} className="h-9 w-9">
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               เพิ่มตารางซ้อม
             </Button>
@@ -120,72 +121,75 @@ export const TrainingSchedule = () => {
         </Dialog>
       </div>
 
-      {/* Calendar Grid */}
-      <div className="grid grid-cols-7 gap-4">
-        {weekDays.map((day) => {
-          const sessions = getSessionsForDay(day);
-          const dayIsToday = isToday(day);
+      {/* Calendar Grid - Scrollable on mobile */}
+      <ScrollArea className="w-full">
+        <div className="grid grid-cols-7 gap-2 sm:gap-4 min-w-[700px] lg:min-w-0">
+          {weekDays.map((day) => {
+            const sessions = getSessionsForDay(day);
+            const dayIsToday = isToday(day);
 
-          return (
-            <div key={day.toISOString()} className="space-y-2">
-              {/* Day Header */}
-              <div className={cn(
-                "text-center p-3 rounded-xl transition-colors",
-                dayIsToday 
-                  ? "bg-primary text-primary-foreground" 
-                  : "bg-card border border-border"
-              )}>
-                <div className="text-xs uppercase tracking-wide opacity-80">
-                  {format(day, 'EEE', { locale: th })}
-                </div>
-                <div className="text-2xl font-bold">
-                  {format(day, 'd')}
-                </div>
-              </div>
-
-              {/* Sessions */}
-              <div className="space-y-2 min-h-[120px]">
-                {sessions.length === 0 ? (
-                  <div className="text-center py-4 text-muted-foreground text-sm">
-                    ไม่มีตารางซ้อม
+            return (
+              <div key={day.toISOString()} className="space-y-2">
+                {/* Day Header */}
+                <div className={cn(
+                  "text-center p-2 sm:p-3 rounded-xl transition-colors",
+                  dayIsToday 
+                    ? "bg-primary text-primary-foreground" 
+                    : "bg-card border border-border"
+                )}>
+                  <div className="text-xs uppercase tracking-wide opacity-80">
+                    {format(day, 'EEE', { locale: th })}
                   </div>
-                ) : (
-                  sessions.map(session => (
-                    <Card key={session.id} className="p-3 group relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-                      <div className="pl-2">
-                        <h4 className="font-medium text-sm line-clamp-2">{session.title}</h4>
-                        {session.description && (
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                            {session.description}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-2">
-                          <Users className="h-3 w-3 text-muted-foreground" />
-                          <span className="text-xs text-muted-foreground">
-                            {session.playerIds.length} คน
-                          </span>
+                  <div className="text-xl sm:text-2xl font-bold">
+                    {format(day, 'd')}
+                  </div>
+                </div>
+
+                {/* Sessions */}
+                <div className="space-y-2 min-h-[100px] sm:min-h-[120px]">
+                  {sessions.length === 0 ? (
+                    <div className="text-center py-4 text-muted-foreground text-xs sm:text-sm">
+                      ไม่มีตารางซ้อม
+                    </div>
+                  ) : (
+                    sessions.map(session => (
+                      <Card key={session.id} className="p-2 sm:p-3 group relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
+                        <div className="pl-2">
+                          <h4 className="font-medium text-xs sm:text-sm line-clamp-2">{session.title}</h4>
+                          {session.description && (
+                            <p className="text-xs text-muted-foreground mt-1 line-clamp-1 hidden sm:block">
+                              {session.description}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-1 sm:gap-2 mt-1 sm:mt-2">
+                            <Users className="h-3 w-3 text-muted-foreground" />
+                            <span className="text-xs text-muted-foreground">
+                              {session.playerIds.length} คน
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-destructive"
-                        onClick={() => {
-                          deleteTrainingSession(session.id);
-                          toast.success('ลบตารางซ้อมเรียบร้อย');
-                        }}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </Card>
-                  ))
-                )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-destructive"
+                          onClick={() => {
+                            deleteTrainingSession(session.id);
+                            toast.success('ลบตารางซ้อมเรียบร้อย');
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </Card>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
     </div>
   );
 };
