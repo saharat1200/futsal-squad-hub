@@ -1,13 +1,205 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { MainLayout } from '@/components/layout/MainLayout';
+import { useTeamStore } from '@/store/teamStore';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Users, ClipboardCheck, Calendar, Target, TrendingUp, Award, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { positionLabels, positionColors } from '@/types/player';
+import { cn } from '@/lib/utils';
 
 const Index = () => {
+  const { players, trainingSessions } = useTeamStore();
+
+  const totalPlayers = players.length;
+  const avgAttendance = players.length > 0
+    ? Math.round(
+        players.reduce((acc, p) => {
+          if (p.totalSessions === 0) return acc;
+          return acc + (p.attendanceCount / p.totalSessions) * 100;
+        }, 0) / players.length
+      )
+    : 0;
+
+  const topAttenders = [...players]
+    .sort((a, b) => {
+      const aRate = a.totalSessions > 0 ? a.attendanceCount / a.totalSessions : 0;
+      const bRate = b.totalSessions > 0 ? b.attendanceCount / b.totalSessions : 0;
+      return bRate - aRate;
+    })
+    .slice(0, 5);
+
+  const positionStats = players.reduce((acc, p) => {
+    acc[p.position] = (acc[p.position] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const quickActions = [
+    { icon: Users, label: 'จัดการรายชื่อ', path: '/players', color: 'bg-blue-500' },
+    { icon: ClipboardCheck, label: 'เช็คชื่อวันนี้', path: '/attendance', color: 'bg-green-500' },
+    { icon: Calendar, label: 'ตารางซ้อม', path: '/schedule', color: 'bg-purple-500' },
+    { icon: Target, label: 'วางแผนแทคติก', path: '/tactics', color: 'bg-orange-500' },
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <MainLayout>
+      <div className="space-y-8 animate-fade-in">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">แดชบอร์ด</h1>
+          <p className="text-muted-foreground mt-1">ภาพรวมทีมฟุตซอลของคุณ</p>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {quickActions.map((action) => (
+            <Link key={action.path} to={action.path}>
+              <Card className="p-5 transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1 group cursor-pointer">
+                <div className={cn(
+                  "flex h-12 w-12 items-center justify-center rounded-xl text-white mb-4",
+                  action.color
+                )}>
+                  <action.icon className="h-6 w-6" />
+                </div>
+                <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                  {action.label}
+                </h3>
+                <ArrowRight className="h-4 w-4 text-muted-foreground mt-2 group-hover:translate-x-1 transition-transform" />
+              </Card>
+            </Link>
+          ))}
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="p-6 stat-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">จำนวนนักกีฬา</p>
+                <p className="text-4xl font-bold text-foreground mt-1">{totalPlayers}</p>
+                <p className="text-sm text-muted-foreground mt-1">คน</p>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+                <Users className="h-7 w-7 text-primary" />
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 stat-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">อัตราการมาซ้อมเฉลี่ย</p>
+                <p className="text-4xl font-bold text-foreground mt-1">{avgAttendance}%</p>
+                <p className="text-sm text-success mt-1 flex items-center gap-1">
+                  <TrendingUp className="h-3 w-3" /> ดีมาก
+                </p>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-success/10">
+                <ClipboardCheck className="h-7 w-7 text-success" />
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 stat-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">ตารางซ้อม</p>
+                <p className="text-4xl font-bold text-foreground mt-1">{trainingSessions.length}</p>
+                <p className="text-sm text-muted-foreground mt-1">รายการ</p>
+              </div>
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/30">
+                <Calendar className="h-7 w-7 text-accent-foreground" />
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Top Attenders */}
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-lg">🏆 นักกีฬาที่มาซ้อมสม่ำเสมอ</h3>
+              <Link to="/players">
+                <Button variant="ghost" size="sm">ดูทั้งหมด</Button>
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {topAttenders.map((player, index) => {
+                const rate = player.totalSessions > 0 
+                  ? Math.round((player.attendanceCount / player.totalSessions) * 100)
+                  : 0;
+                return (
+                  <div key={player.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                    <div className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-full font-bold text-sm",
+                      index === 0 && "bg-yellow-500 text-white",
+                      index === 1 && "bg-gray-400 text-white",
+                      index === 2 && "bg-amber-700 text-white",
+                      index > 2 && "bg-muted text-muted-foreground"
+                    )}>
+                      {index + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{player.nickname}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {player.attendanceCount}/{player.totalSessions} ครั้ง
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-bold text-primary">{rate}%</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          {/* Position Distribution */}
+          <Card className="p-6">
+            <h3 className="font-semibold text-lg mb-4">📊 สัดส่วนตำแหน่ง</h3>
+            <div className="space-y-3">
+              {Object.entries(positionStats).map(([position, count]) => {
+                const percentage = Math.round((count / totalPlayers) * 100);
+                return (
+                  <div key={position} className="space-y-1">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="flex items-center gap-2">
+                        <span className={cn(
+                          "h-3 w-3 rounded-full",
+                          positionColors[position as keyof typeof positionColors]
+                        )} />
+                        {positionLabels[position as keyof typeof positionLabels]}
+                      </span>
+                      <span className="font-medium">{count} คน ({percentage}%)</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                      <div 
+                        className={cn(
+                          "h-full rounded-full transition-all duration-500",
+                          positionColors[position as keyof typeof positionColors]
+                        )}
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {totalPlayers === 0 && (
+              <div className="text-center py-8 text-muted-foreground">
+                <Users className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                <p>ยังไม่มีข้อมูลนักกีฬา</p>
+                <Link to="/players">
+                  <Button variant="outline" size="sm" className="mt-2">
+                    เพิ่มนักกีฬา
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </Card>
+        </div>
       </div>
-    </div>
+    </MainLayout>
   );
 };
 
