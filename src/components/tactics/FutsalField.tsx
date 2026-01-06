@@ -1,9 +1,11 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useTeamStore } from '@/store/teamStore';
 import { Player } from '@/types/player';
 import { Button } from '@/components/ui/button';
-import { Trash2, Save, MousePointer, Pencil } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Trash2, Save, MousePointer, Pencil, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 interface DraggablePlayer {
   id: string;
@@ -30,6 +32,7 @@ export const FutsalField = () => {
   const [mode, setMode] = useState<'select' | 'draw'>('select');
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentArrow, setCurrentArrow] = useState<Arrow | null>(null);
+  const [showPlayerList, setShowPlayerList] = useState(false);
 
   const handleDragStart = (e: React.DragEvent, player: Player) => {
     e.dataTransfer.setData('playerId', player.id);
@@ -60,6 +63,7 @@ export const FutsalField = () => {
       setPlacedPlayers(prev => [...prev, { id: playerId, player, x, y }]);
     }
     setDraggedPlayer(null);
+    setShowPlayerList(false);
   };
 
   const handleFieldMouseDown = (e: React.MouseEvent) => {
@@ -102,6 +106,41 @@ export const FutsalField = () => {
     }
     setIsDrawing(false);
     setCurrentArrow(null);
+  };
+
+  // Touch handlers for mobile
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (mode !== 'draw' || !fieldRef.current) return;
+    
+    const touch = e.touches[0];
+    const rect = fieldRef.current.getBoundingClientRect();
+    const x = ((touch.clientX - rect.left) / rect.width) * 100;
+    const y = ((touch.clientY - rect.top) / rect.height) * 100;
+
+    setIsDrawing(true);
+    setCurrentArrow({
+      id: Math.random().toString(36).substr(2, 9),
+      startX: x,
+      startY: y,
+      endX: x,
+      endY: y,
+      type: 'run',
+    });
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDrawing || !currentArrow || !fieldRef.current) return;
+
+    const touch = e.touches[0];
+    const rect = fieldRef.current.getBoundingClientRect();
+    const x = ((touch.clientX - rect.left) / rect.width) * 100;
+    const y = ((touch.clientY - rect.top) / rect.height) * 100;
+
+    setCurrentArrow(prev => prev ? { ...prev, endX: x, endY: y } : null);
+  };
+
+  const handleTouchEnd = () => {
+    handleFieldMouseUp();
   };
 
   const removePlayer = (playerId: string) => {
@@ -155,41 +194,87 @@ export const FutsalField = () => {
   return (
     <div className="space-y-4">
       {/* Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="flex rounded-lg border border-border bg-card p-1">
           <Button
             variant={mode === 'select' ? 'default' : 'ghost'}
             size="sm"
             onClick={() => setMode('select')}
+            className="text-xs sm:text-sm"
           >
-            <MousePointer className="h-4 w-4 mr-2" />
-            เลือก/ย้าย
+            <MousePointer className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">เลือก/ย้าย</span>
           </Button>
           <Button
             variant={mode === 'draw' ? 'default' : 'ghost'}
             size="sm"
             onClick={() => setMode('draw')}
+            className="text-xs sm:text-sm"
           >
-            <Pencil className="h-4 w-4 mr-2" />
-            วาดลูกศร
+            <Pencil className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">วาดลูกศร</span>
           </Button>
         </div>
+
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => setShowPlayerList(!showPlayerList)}
+          className="lg:hidden"
+        >
+          <Users className="h-4 w-4 mr-1" />
+          ผู้เล่น
+        </Button>
 
         <div className="flex-1" />
 
         <Button variant="outline" size="sm" onClick={clearField}>
-          <Trash2 className="h-4 w-4 mr-2" />
-          ล้างสนาม
+          <Trash2 className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">ล้างสนาม</span>
         </Button>
         <Button size="sm">
-          <Save className="h-4 w-4 mr-2" />
-          บันทึกแผน
+          <Save className="h-4 w-4 sm:mr-2" />
+          <span className="hidden sm:inline">บันทึกแผน</span>
         </Button>
       </div>
 
-      <div className="flex gap-6">
-        {/* Player List */}
-        <div className="w-48 space-y-3">
+      {/* Mobile Player List */}
+      {showPlayerList && (
+        <Card className="p-4 lg:hidden">
+          <h3 className="font-semibold text-sm text-muted-foreground mb-3">ลากผู้เล่นลงสนาม</h3>
+          <ScrollArea className="w-full">
+            <div className="flex gap-2 pb-2">
+              {players.map(player => {
+                const isPlaced = placedPlayers.some(p => p.id === player.id);
+                return (
+                  <div
+                    key={player.id}
+                    draggable={!isPlaced}
+                    onDragStart={(e) => handleDragStart(e, player)}
+                    className={cn(
+                      "flex flex-col items-center gap-1 p-2 rounded-xl cursor-grab active:cursor-grabbing transition-all min-w-[60px]",
+                      isPlaced 
+                        ? "bg-muted opacity-50" 
+                        : "bg-card border border-border",
+                      draggedPlayer === player.id && "opacity-50"
+                    )}
+                  >
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-player-home text-white text-sm font-bold">
+                      {player.jerseyNumber || player.nickname.charAt(0)}
+                    </div>
+                    <p className="text-xs font-medium truncate max-w-[50px]">{player.nickname}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
+        </Card>
+      )}
+
+      <div className="flex gap-4 lg:gap-6">
+        {/* Desktop Player List */}
+        <div className="hidden lg:block w-48 space-y-3">
           <h3 className="font-semibold text-sm text-muted-foreground">ลากผู้เล่นลงสนาม</h3>
           <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
             {players.map(player => {
@@ -223,13 +308,16 @@ export const FutsalField = () => {
         {/* Field */}
         <div 
           ref={fieldRef}
-          className="flex-1 aspect-[1.5/1] field-container relative select-none"
+          className="flex-1 aspect-[1.5/1] field-container relative select-none touch-none"
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           onMouseDown={handleFieldMouseDown}
           onMouseMove={handleFieldMouseMove}
           onMouseUp={handleFieldMouseUp}
           onMouseLeave={handleFieldMouseUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
         >
           {/* Field Lines */}
           <svg 
@@ -274,12 +362,12 @@ export const FutsalField = () => {
               style={{ left: `${x}%`, top: `${y}%` }}
             >
               <div className="relative">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-player-home text-white font-bold shadow-lg border-2 border-white transition-transform hover:scale-110">
+                <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-player-home text-white font-bold shadow-lg border-2 border-white transition-transform hover:scale-110 text-sm sm:text-base">
                   {player.jerseyNumber || player.nickname.charAt(0)}
                 </div>
                 <button
                   onClick={() => removePlayer(id)}
-                  className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-destructive text-white opacity-0 group-hover:opacity-100 transition-opacity text-xs"
                 >
                   ×
                 </button>
@@ -293,9 +381,9 @@ export const FutsalField = () => {
           {/* Drop hint */}
           {placedPlayers.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="text-center text-white/60">
-                <p className="text-lg font-medium">ลากผู้เล่นมาวางที่นี่</p>
-                <p className="text-sm">หรือวาดลูกศรเพื่อกำหนดทิศทาง</p>
+              <div className="text-center text-white/60 px-4">
+                <p className="text-sm sm:text-lg font-medium">ลากผู้เล่นมาวางที่นี่</p>
+                <p className="text-xs sm:text-sm">หรือวาดลูกศรเพื่อกำหนดทิศทาง</p>
               </div>
             </div>
           )}
