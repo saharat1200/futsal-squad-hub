@@ -9,9 +9,10 @@ interface PlayerCardProps {
   player: Player;
   onEdit: (player: Player) => void;
   onDelete: (id: string) => void;
+  disabled?: boolean;
 }
 
-export const PlayerCard = ({ player, onEdit, onDelete }: PlayerCardProps) => {
+export const PlayerCard = ({ player, onEdit, onDelete, disabled = false }: PlayerCardProps) => {
   const attendancePercent = player.totalSessions > 0 
     ? Math.round((player.attendanceCount / player.totalSessions) * 100) 
     : 0;
@@ -63,6 +64,7 @@ export const PlayerCard = ({ player, onEdit, onDelete }: PlayerCardProps) => {
               size="icon" 
               className="h-8 w-8"
               onClick={() => onEdit(player)}
+              disabled={disabled}
             >
               <Edit2 className="h-4 w-4" />
             </Button>
@@ -71,6 +73,7 @@ export const PlayerCard = ({ player, onEdit, onDelete }: PlayerCardProps) => {
               size="icon" 
               className="h-8 w-8 text-destructive hover:text-destructive"
               onClick={() => onDelete(player.id)}
+              disabled={disabled}
             >
               <Trash2 className="h-4 w-4" />
             </Button>

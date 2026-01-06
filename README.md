@@ -59,6 +59,8 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+- Supabase (PostgreSQL database)
+- Node.js/Express.js backend
 
 ## How can I deploy this project?
 

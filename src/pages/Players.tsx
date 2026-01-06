@@ -36,9 +36,7 @@ const PlayersPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredPlayers = players.filter((player) => {
-    const matchesSearch = 
-      player.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      player.nickname.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = player.nickname.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesPosition = positionFilter === 'ALL' || player.position === positionFilter;
     return matchesSearch && matchesPosition;
   });
@@ -107,7 +105,7 @@ const PlayersPage = () => {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="ค้นหาชื่อหรือชื่อเล่น..."
+            placeholder="ค้นหาชื่อเล่น..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 h-11"
